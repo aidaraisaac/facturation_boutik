@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.facturation.controller.CaisseController"
+            prefWidth="1024" prefHeight="700">
+
+    <!-- barre du haut -->
+    <top>
+        <HBox style="-fx-background-color: #2c3e50; -fx-padding: 15;"
+              alignment="CENTER_LEFT" spacing="20">
+            <Label text="ESPACE CAISSE"
+                   style="-fx-text-fill: white; -fx-font-size: 18px;
+                          -fx-font-weight: bold;"/>
+            <Label fx:id="labelCaissier"
+                   text=""
+                   style="-fx-text-fill: #aaaaaa; -fx-font-size: 13px;"/>
+            <Button text="Se deconnecter"
+                    onAction="#seDeconnecter"
+                    style="-fx-background-color: #e74c3c; -fx-text-fill: white;
+                           -fx-cursor: hand;"/>
+        </HBox>
+    </top>
+
+    <center>
+        <HBox spacing="0">
+
+            <!-- zone gauche : recherche et produits -->
+            <VBox spacing="10" prefWidth="580"
+                  style="-fx-padding: 20; -fx-background-color: #f5f5f5;">
+
+                <Label text="Produits"
+                       style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+
+                <TextField fx:id="champRecherche"
+                           promptText="Rechercher un produit..."
+                           onKeyReleased="#rechercherProduit"/>
+
+                <TableView fx:id="tableProduits" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colNom"
+                                     text="Produit" prefWidth="200"/>
+                        <TableColumn fx:id="colPrix"
+                                     text="Prix" prefWidth="100"/>
+                        <TableColumn fx:id="colUnite"
+                                     text="Unite" prefWidth="80"/>
+                        <TableColumn fx:id="colStock"
+                                     text="Stock" prefWidth="80"/>
+                        <TableColumn fx:id="colAjouter"
+                                     text="" prefWidth="100"/>
+                    </columns>
+                </TableView>
+
+            </VBox>
+
+            <Separator orientation="VERTICAL"/>
+
+            <!-- zone droite : facture en cours -->
+            <VBox spacing="10" prefWidth="430"
+                  style="-fx-padding: 20; -fx-background-color: white;">
+
+                <HBox alignment="CENTER_LEFT" spacing="15">
+                    <Label text="Facture en cours"
+                           style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+                    <Button text="Nouvelle facture"
+                            onAction="#nouvelleFacture"
+                            style="-fx-background-color: #7f8c8d;
+                                   -fx-text-fill: white; -fx-cursor: hand;"/>
+                </HBox>
+
+                <Separator/>
+
+                <TableView fx:id="tableFacture" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colLigneNom"
+                                     text="Produit" prefWidth="140"/>
+                        <TableColumn fx:id="colLigneQte"
+                                     text="Qte" prefWidth="100"/>
+                        <TableColumn fx:id="colLignePrix"
+                                     text="Sous-total" prefWidth="90"/>
+                        <TableColumn fx:id="colLigneSuppr"
+                                     text="" prefWidth="50"/>
+                    </columns>
+                </TableView>
+
+                <Separator/>
+
+                <HBox alignment="CENTER_RIGHT">
+                    <Label text="TOTAL : "
+                           style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                    <Label fx:id="labelTotal"
+                           text="0 FCFA"
+                           style="-fx-font-size: 16px; -fx-font-weight: bold;
+                                  -fx-text-fill: #27ae60;"/>
+                </HBox>
+
+                <Button fx:id="btnEncaisser"
+                        text="Encaisser"
+                        maxWidth="Infinity"
+                        onAction="#ouvrirEncaissement"
+                        style="-fx-background-color: #27ae60; -fx-text-fill: white;
+                               -fx-font-size: 16px; -fx-cursor: hand;
+                               -fx-padding: 12;"/>
+
+            </VBox>
+
+        </HBox>
+    </center>
+
+</BorderPane>

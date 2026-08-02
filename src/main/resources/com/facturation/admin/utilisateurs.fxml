@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.facturation.controller.UtilisateursController"
+      spacing="15">
+
+    <padding>
+        <Insets top="20" bottom="20" left="20" right="20"/>
+    </padding>
+
+    <HBox alignment="CENTER_LEFT" spacing="20">
+        <Label text="Gestion des utilisateurs"
+               style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+        <Button text="+ Ajouter un utilisateur"
+                onAction="#ouvrirFormulaireAjout"
+                style="-fx-background-color: #27ae60; -fx-text-fill: white;
+                       -fx-cursor: hand;"/>
+    </HBox>
+
+    <Separator/>
+
+    <TableView fx:id="tableUtilisateurs" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colNom"    text="Nom"    prefWidth="200"/>
+            <TableColumn fx:id="colLogin"  text="Login"  prefWidth="150"/>
+            <TableColumn fx:id="colRole"   text="Role"   prefWidth="120"/>
+            <TableColumn fx:id="colActions" text="Actions" prefWidth="160"/>
+        </columns>
+    </TableView>
+
+</VBox>

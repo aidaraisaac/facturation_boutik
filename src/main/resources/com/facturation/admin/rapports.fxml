@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.Button?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.facturation.controller.RapportsController"
+      spacing="15">
+
+    <padding>
+        <Insets top="20" bottom="20" left="20" right="20"/>
+    </padding>
+
+    <Label text="Rapports de ventes"
+           style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+    <Separator/>
+
+    <!-- cartes des totaux -->
+    <HBox spacing="20">
+
+        <!-- total du jour -->
+        <VBox style="-fx-background-color: #2c3e50; -fx-padding: 20;
+                     -fx-background-radius: 8;" spacing="5">
+            <Label text="AUJOURD'HUI"
+                   style="-fx-text-fill: #aaaaaa; -fx-font-size: 12px;"/>
+            <Label fx:id="labelTotalJour"
+                   text="0 FCFA"
+                   style="-fx-text-fill: white; -fx-font-size: 22px;
+                          -fx-font-weight: bold;"/>
+        </VBox>
+
+        <!-- total de la semaine -->
+        <VBox style="-fx-background-color: #27ae60; -fx-padding: 20;
+                     -fx-background-radius: 8;" spacing="5">
+            <Label text="CETTE SEMAINE"
+                   style="-fx-text-fill: #ccffcc; -fx-font-size: 12px;"/>
+            <Label fx:id="labelTotalSemaine"
+                   text="0 FCFA"
+                   style="-fx-text-fill: white; -fx-font-size: 22px;
+                          -fx-font-weight: bold;"/>
+        </VBox>
+
+        <!-- total du mois -->
+        <VBox style="-fx-background-color: #2980b9; -fx-padding: 20;
+                     -fx-background-radius: 8;" spacing="5">
+            <Label text="CE MOIS"
+                   style="-fx-text-fill: #cce5ff; -fx-font-size: 12px;"/>
+            <Label fx:id="labelTotalMois"
+                   text="0 FCFA"
+                   style="-fx-text-fill: white; -fx-font-size: 22px;
+                          -fx-font-weight: bold;"/>
+        </VBox>
+
+    </HBox>
+
+    <Separator/>
+
+    <!-- tableau des factures du jour -->
+    <HBox alignment="CENTER_LEFT" spacing="15">
+        <Label text="Factures du jour"
+               style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+        <Button text="Actualiser"
+                onAction="#actualiser"
+                style="-fx-cursor: hand;"/>
+    </HBox>
+
+    <TableView fx:id="tableFactures" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="colId"       text="N°"        prefWidth="60"/>
+            <TableColumn fx:id="colDate"     text="Heure"     prefWidth="120"/>
+            <TableColumn fx:id="colCaissier" text="Caissier"  prefWidth="150"/>
+            <TableColumn fx:id="colTotal"    text="Total"     prefWidth="120"/>
+            <TableColumn fx:id="colStatut"   text="Statut"    prefWidth="100"/>
+        </columns>
+    </TableView>
+
+</VBox>

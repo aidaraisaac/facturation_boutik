@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.facturation.controller.EncaissementController"
+      spacing="15" prefWidth="420">
+
+    <padding>
+        <Insets top="20" bottom="20" left="25" right="25"/>
+    </padding>
+
+    <Label text="Encaissement"
+           style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+
+    <Separator/>
+
+    <!-- recap des lignes de la facture -->
+    <TableView fx:id="tableRecap" prefHeight="200">
+        <columns>
+            <TableColumn fx:id="colNom"   text="Produit"    prefWidth="160"/>
+            <TableColumn fx:id="colQte"   text="Qte"        prefWidth="60"/>
+            <TableColumn fx:id="colTotal" text="Sous-total" prefWidth="110"/>
+        </columns>
+    </TableView>
+
+    <Separator/>
+
+    <!-- total -->
+    <HBox alignment="CENTER_RIGHT" spacing="10">
+        <Label text="TOTAL A PAYER :"
+               style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+        <Label fx:id="labelTotal"
+               text="0 FCFA"
+               style="-fx-font-size: 15px; -fx-font-weight: bold;
+                      -fx-text-fill: #e74c3c;"/>
+    </HBox>
+
+    <!-- montant recu -->
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Montant recu (FCFA) :" prefWidth="160"/>
+        <TextField fx:id="champMontantRecu"
+                   promptText="Ex: 2000"
+                   prefWidth="150"
+                   onKeyReleased="#calculerMonnaie"/>
+    </HBox>
+
+    <!-- monnaie -->
+    <HBox alignment="CENTER_RIGHT" spacing="10">
+        <Label text="MONNAIE A RENDRE :"
+               style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+        <Label fx:id="labelMonnaie"
+               text="---"
+               style="-fx-font-size: 15px; -fx-font-weight: bold;
+                      -fx-text-fill: #27ae60;"/>
+    </HBox>
+
+    <!-- message erreur -->
+    <Label fx:id="messageErreur"
+           text=""
+           style="-fx-text-fill: red;"/>
+
+    <Separator/>
+
+    <!-- boutons -->
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button text="Annuler"
+                onAction="#annuler"
+                style="-fx-cursor: hand;"/>
+        <Button text="Valider le paiement"
+                onAction="#validerPaiement"
+                style="-fx-background-color: #27ae60; -fx-text-fill: white;
+                       -fx-cursor: hand; -fx-font-size: 14px;"/>
+    </HBox>
+
+</VBox>

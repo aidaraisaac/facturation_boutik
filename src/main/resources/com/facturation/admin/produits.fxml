@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TableColumn?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.facturation.controller.ProduitsController"
+      spacing="10">
+
+    <padding>
+        <Insets top="20" bottom="20" left="20" right="20"/>
+    </padding>
+
+    <!-- barre du haut : titre + bouton ajouter -->
+    <HBox alignment="CENTER_LEFT" spacing="20">
+        <Label text="Gestion des produits"
+               style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+        <Button text="+ Ajouter un produit"
+                onAction="#ouvrirFormulaireAjout"
+                style="-fx-background-color: #27ae60; -fx-text-fill: white;
+                       -fx-cursor: hand;"/>
+    </HBox>
+
+    <Separator/>
+
+    <!-- barre de recherche -->
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Rechercher :"/>
+        <TextField fx:id="champRecherche"
+                   promptText="Nom du produit..."
+                   prefWidth="250"
+                   onKeyReleased="#rechercherProduit"/>
+    </HBox>
+
+    <!-- tableau des produits -->
+    <TableView fx:id="tableProduits" VBox.vgrow="ALWAYS">
+        <columns>
+
+            <TableColumn fx:id="colNom" text="Nom" prefWidth="180"/>
+            <TableColumn fx:id="colCategorie" text="Categorie" prefWidth="120"/>
+            <TableColumn fx:id="colPrix" text="Prix (FCFA)" prefWidth="100"/>
+            <TableColumn fx:id="colUnite" text="Unite" prefWidth="80"/>
+            <TableColumn fx:id="colStock" text="Stock" prefWidth="80"/>
+            <TableColumn fx:id="colActions" text="Actions" prefWidth="160"/>
+
+        </columns>
+    </TableView>
+
+</VBox>

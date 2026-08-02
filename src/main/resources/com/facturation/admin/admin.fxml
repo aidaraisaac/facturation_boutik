@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.facturation.controller.AdminController"
+            prefWidth="1024" prefHeight="700">
+
+    <top>
+        <HBox style="-fx-background-color: #2c3e50; -fx-padding: 15;"
+              alignment="CENTER_LEFT" spacing="20">
+            <Label text="ALIMENTATION BON SAMARITAIN"
+                   style="-fx-text-fill: white; -fx-font-size: 18px;
+                          -fx-font-weight: bold;"/>
+            <Label fx:id="labelUtilisateur"
+                   text=""
+                   style="-fx-text-fill: #aaaaaa; -fx-font-size: 13px;"/>
+        </HBox>
+    </top>
+
+    <left>
+        <VBox style="-fx-background-color: #34495e; -fx-padding: 10;"
+              spacing="5" prefWidth="200">
+
+            <Button text="Gestion des produits"
+                    maxWidth="Infinity"
+                    onAction="#afficherProduits"
+                    style="-fx-background-color: transparent;
+                           -fx-text-fill: white; -fx-cursor: hand;
+                           -fx-font-size: 13px;"/>
+
+            <Button text="Rapports de ventes"
+                    maxWidth="Infinity"
+                    onAction="#afficherRapports"
+                    style="-fx-background-color: transparent;
+                           -fx-text-fill: white; -fx-cursor: hand;
+                           -fx-font-size: 13px;"/>
+
+            <Button text="Utilisateurs"
+                    maxWidth="Infinity"
+                    onAction="#afficherUtilisateurs"
+                    style="-fx-background-color: transparent;
+                           -fx-text-fill: white; -fx-cursor: hand;
+                           -fx-font-size: 13px;"/>
+
+            <Button text="Se déconnecter"
+                    maxWidth="Infinity"
+                    onAction="#seDeconnecter"
+                    style="-fx-background-color: #e74c3c;
+                           -fx-text-fill: white; -fx-cursor: hand;
+                           -fx-font-size: 13px;"/>
+
+        </VBox>
+    </left>
+
+    <center>
+        <StackPane fx:id="contenuPrincipal"
+                   style="-fx-background-color: #f5f5f5;"/>
+    </center>
+
+</BorderPane>
+
