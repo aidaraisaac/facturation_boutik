@@ -10,7 +10,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
-
+import java.io.IOException;
 
 
 public class LoginController {
@@ -20,6 +20,7 @@ public class LoginController {
     @FXML private Label messageErreur;
 
     private UtilisateurDAO utilisateurDAO = new UtilisateurDAO();
+
 
     // methode appelée lorsqu'on clique sur se connecter
     @FXML
@@ -48,28 +49,28 @@ public class LoginController {
         }
     }
     // ouvrir un nouvel écran et fermer la fenetre de login
-    private void ouvrirEspace(String fxmlpath, String titre, Utilisateur utilisateur){
-        try{
-            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlpath));
-            Scene scene = new Scene(loader.load(),1024,700);
+    private void ouvrirEspace(String fxmlPath, String titre, Utilisateur utilisateur) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource(fxmlPath));
+            Scene scene = new Scene(loader.load(), 1024, 700);
 
-            //passer l'utilisateur connecté au prochain controleur
             Object controller = loader.getController();
-            if (controller instanceof AdminController){
+            if (controller instanceof AdminController) {
                 ((AdminController) controller).initialiser(utilisateur);
-            } else if  (controller instanceof CaisseController){
+            } else if (controller instanceof CaisseController) {
                 ((CaisseController) controller).initialiser(utilisateur);
             }
 
-            //obtenir la fenetre actuelle et changer la scene
-            Stage stage= (Stage) loginField.getScene().getWindow();
+            Stage stage = (Stage) loginField.getScene().getWindow();
             stage.setTitle(titre);
             stage.setScene(scene);
+            // fixer la taille minimale pour que la fenetre ne bouge pas
+            stage.setMinWidth(1024);
+            stage.setMinHeight(700);
             stage.show();
 
-        } catch (Exception e) {
+        } catch (IOException e) {
             messageErreur.setText("Erreur lors du chargement : " + e.getMessage());
-            System.out.println("Erreur chargement FXML : " + e.getMessage());
         }
     }
 }

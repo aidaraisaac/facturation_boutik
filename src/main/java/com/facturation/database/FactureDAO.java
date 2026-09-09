@@ -72,22 +72,26 @@ public class FactureDAO {
 
     // total des ventes du jour
     public double getTotalDuJour() {
-        String sql = "SELECT COALESCE(SUM(montant_recu), 0) FROM factures "
-                + "WHERE DATE(date_heure) = CURRENT_DATE AND statut = 'PAYEE'";
+        String sql = "SELECT COALESCE(SUM(lf.quantite * lf.prix_unitaire), 0) "
+                + "FROM lignes_facture lf "
+                + "JOIN factures f ON lf.facture_id = f.id "
+                + "WHERE DATE(f.date_heure) = CURRENT_DATE AND f.statut = 'PAYEE'";
         return executerRequeteTotal(sql);
     }
 
-    // total des ventes de la semaine
     public double getTotalDeLaSemaine() {
-        String sql = "SELECT COALESCE(SUM(montant_recu), 0) FROM factures "
-                + "WHERE date_heure >= DATE_TRUNC('week', NOW()) AND statut = 'PAYEE'";
+        String sql = "SELECT COALESCE(SUM(lf.quantite * lf.prix_unitaire), 0) "
+                + "FROM lignes_facture lf "
+                + "JOIN factures f ON lf.facture_id = f.id "
+                + "WHERE f.date_heure >= DATE_TRUNC('week', NOW()) AND f.statut = 'PAYEE'";
         return executerRequeteTotal(sql);
     }
 
-    // total des ventes du mois
     public double getTotalDuMois() {
-        String sql = "SELECT COALESCE(SUM(montant_recu), 0) FROM factures "
-                + "WHERE date_heure >= DATE_TRUNC('month', NOW()) AND statut = 'PAYEE'";
+        String sql = "SELECT COALESCE(SUM(lf.quantite * lf.prix_unitaire), 0) "
+                + "FROM lignes_facture lf "
+                + "JOIN factures f ON lf.facture_id = f.id "
+                + "WHERE f.date_heure >= DATE_TRUNC('month', NOW()) AND f.statut = 'PAYEE'";
         return executerRequeteTotal(sql);
     }
 
@@ -98,7 +102,23 @@ public class FactureDAO {
                 + "JOIN utilisateurs u ON f.caissier_id = u.id "
                 + "WHERE DATE(f.date_heure) = CURRENT_DATE "
                 + "ORDER BY f.date_heure DESC";
-        return executerRequeteListe(sql);
+
+        List<Facture> factures = new ArrayList<>();
+        try {
+            Statement stmt = connection.createStatement();
+            ResultSet rs = stmt.executeQuery(sql);
+            while (rs.next()) {
+                Facture facture = construireFacture(rs);
+                // charger les lignes pour que getTotal() fonctionne
+                facture.getLignes().addAll(
+                        ligneFactureDAO.getParFactureId(facture.getId())
+                );
+                factures.add(facture);
+            }
+        } catch (SQLException e) {
+            System.out.println("Erreur récupération factures du jour : " + e.getMessage());
+        }
+        return factures;
     }
 
     // méthode privée : exécuter une requête qui retourne un total
