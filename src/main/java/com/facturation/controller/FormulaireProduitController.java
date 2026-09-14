@@ -1,8 +1,8 @@
 package com.facturation.controller;
 
-
 import com.facturation.database.ProduitDAO;
 import com.facturation.model.Produit;
+import com.facturation.util.BarcodeGenerator;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -14,68 +14,79 @@ import java.net.URL;
 import java.util.ResourceBundle;
 
 public class FormulaireProduitController implements Initializable {
+
     @FXML private Label labelTitre;
     @FXML private TextField champNom;
     @FXML private TextField champPrix;
+    @FXML private TextField champPrixAchat;
     @FXML private ComboBox<Produit.Unite> champUnite;
     @FXML private ComboBox<Produit.Categorie> champCategorie;
     @FXML private TextField champStockActuel;
     @FXML private TextField champStockMinimum;
+    @FXML private TextField champCodeBarre;
     @FXML private Label messageErreur;
 
     private ProduitDAO produitDAO = new ProduitDAO();
-    private Produit produitAModifier = null; //null = mode ajout
-    private Runnable apresEnregistrement; //action a executer
+    private Produit produitAModifier = null;
+    private Runnable apresEnregistrement;
 
     @Override
-    public void initialize(URL location, ResourceBundle resources) {
-        //remplir les combobox avec les valeurs des enum
+    public void initialize(URL url, ResourceBundle resourceBundle) {
         champUnite.setItems(FXCollections.observableArrayList(Produit.Unite.values()));
         champCategorie.setItems(FXCollections.observableArrayList(Produit.Categorie.values()));
     }
 
-    // appele depuis ProduitsController en mode ajout
     public void modeAjout(Runnable apresEnregistrement) {
         this.apresEnregistrement = apresEnregistrement;
         labelTitre.setText("Ajouter un produit");
+        champPrixAchat.setText("0");
     }
 
-    // appele depuis ProduitsController en mode modification
     public void modeModification(Produit produit, Runnable apresEnregistrement) {
         this.produitAModifier = produit;
         this.apresEnregistrement = apresEnregistrement;
         labelTitre.setText("Modifier un produit");
 
-        // pre-remplir les champs avec les valeurs actuelles
         champNom.setText(produit.getNom());
         champPrix.setText(String.valueOf(produit.getPrix()));
+        champPrixAchat.setText(String.valueOf(produit.getPrixAchat()));
         champUnite.setValue(produit.getUnite());
         champCategorie.setValue(produit.getCategorie());
         champStockActuel.setText(String.valueOf(produit.getStockActuel()));
         champStockMinimum.setText(String.valueOf(produit.getStockMinimum()));
+        champCodeBarre.setText(produit.getCodeBarre() != null ? produit.getCodeBarre() : "");
     }
+
+    @FXML
+    private void genererCodeBarre() {
+        int idActuel = produitAModifier != null ? produitAModifier.getId() : -1;
+        String code = BarcodeGenerator.genererCodeInterne();
+        while (produitDAO.existeCodeBarre(code, idActuel)) {
+            code = BarcodeGenerator.genererCodeInterne();
+        }
+        champCodeBarre.setText(code);
+    }
+
     @FXML
     private void enregistrer() {
-        // verifier que les champs obligatoires sont remplis
         if (champNom.getText().trim().isEmpty() ||
                 champPrix.getText().trim().isEmpty() ||
                 champUnite.getValue() == null ||
                 champCategorie.getValue() == null) {
-
             messageErreur.setText("Veuillez remplir tous les champs.");
             return;
         }
 
-        // verifier que le prix est bien un nombre
-        double prix;
+        double prix, prixAchat;
         try {
             prix = Double.parseDouble(champPrix.getText().trim());
+            prixAchat = champPrixAchat.getText().trim().isEmpty()
+                    ? 0 : Double.parseDouble(champPrixAchat.getText().trim());
         } catch (NumberFormatException e) {
-            messageErreur.setText("Le prix doit etre un nombre.");
+            messageErreur.setText("Les prix doivent etre des nombres.");
             return;
         }
 
-        // verifier que les stocks sont bien des entiers
         int stockActuel, stockMinimum;
         try {
             stockActuel  = Integer.parseInt(champStockActuel.getText().trim());
@@ -85,34 +96,42 @@ public class FormulaireProduitController implements Initializable {
             return;
         }
 
+        String codeBarre = champCodeBarre.getText().trim();
+        if (!codeBarre.isEmpty()) {
+            int idActuel = produitAModifier != null ? produitAModifier.getId() : -1;
+            if (produitDAO.existeCodeBarre(codeBarre, idActuel)) {
+                messageErreur.setText("Ce code-barres est deja utilise par un autre produit.");
+                return;
+            }
+        }
+
         if (produitAModifier == null) {
-            // mode ajout : creer un nouveau produit
             Produit nouveau = new Produit(
                     champNom.getText().trim(),
                     prix,
                     champUnite.getValue(),
                     champCategorie.getValue(),
                     stockActuel,
-                    stockMinimum
+                    stockMinimum,
+                    codeBarre.isEmpty() ? null : codeBarre,
+                    prixAchat
             );
             produitDAO.ajouter(nouveau);
-
         } else {
-            // mode modification : mettre a jour le produit existant
             produitAModifier.setNom(champNom.getText().trim());
             produitAModifier.setPrix(prix);
+            produitAModifier.setPrixAchat(prixAchat);
             produitAModifier.setUnite(champUnite.getValue());
             produitAModifier.setCategorie(champCategorie.getValue());
             produitAModifier.setStockActuel(stockActuel);
             produitAModifier.setStockMinimum(stockMinimum);
+            produitAModifier.setCodeBarre(codeBarre.isEmpty() ? null : codeBarre);
             produitDAO.modifier(produitAModifier);
         }
 
-        // executer l'action apres enregistrement (rafraichir le tableau)
         if (apresEnregistrement != null) {
             apresEnregistrement.run();
         }
-
         fermerFenetre();
     }
 
@@ -125,4 +144,4 @@ public class FormulaireProduitController implements Initializable {
         Stage stage = (Stage) champNom.getScene().getWindow();
         stage.close();
     }
-    }
+}

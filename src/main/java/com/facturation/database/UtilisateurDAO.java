@@ -100,6 +100,21 @@ public class UtilisateurDAO {
         return false;
     }
 
+    public Utilisateur getParId(int id) {
+        String sql = "SELECT * FROM utilisateurs WHERE id = ?";
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setInt(1, id);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return construireUtilisateur(rs);
+            }
+        } catch (SQLException e) {
+            System.out.println("Erreur recherche utilisateur : " + e.getMessage());
+        }
+        return null;
+    }
+
     // méthode privée : construire un Utilisateur depuis une ligne SQL
     private Utilisateur construireUtilisateur(ResultSet rs) throws SQLException {
         return new Utilisateur(

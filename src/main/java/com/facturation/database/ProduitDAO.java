@@ -13,10 +13,9 @@ public class ProduitDAO {
         this.connection = DatabaseConnection.getConnection();
     }
 
-    // Ajouter un produit dans la BD
     public boolean ajouter(Produit produit) {
-        String sql = "INSERT INTO produits (nom, prix, unite, categorie, stock_actuel, stock_minimum) "
-                + "VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO produits (nom, prix, unite, categorie, stock_actuel, stock_minimum, code_barre, prix_achat) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try {
             PreparedStatement stmt = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
             stmt.setString(1, produit.getNom());
@@ -25,14 +24,18 @@ public class ProduitDAO {
             stmt.setString(4, produit.getCategorie().name());
             stmt.setInt(5, produit.getStockActuel());
             stmt.setInt(6, produit.getStockMinimum());
+            if (produit.getCodeBarre() == null || produit.getCodeBarre().isBlank()) {
+                stmt.setNull(7, Types.VARCHAR);
+            } else {
+                stmt.setString(7, produit.getCodeBarre());
+            }
+            stmt.setDouble(8, produit.getPrixAchat());
 
             int lignesAffectees = stmt.executeUpdate();
-
-            // récupérer l'id généré par PostgreSQL
             if (lignesAffectees > 0) {
                 ResultSet rs = stmt.getGeneratedKeys();
                 if (rs.next()) {
-                    produit.setId(rs.getInt(1)); // on met l'id dans l'objet
+                    produit.setId(rs.getInt(1));
                 }
                 return true;
             }
@@ -42,7 +45,6 @@ public class ProduitDAO {
         return false;
     }
 
-    //  Récupérer tous les produits
     public List<Produit> getTous() {
         List<Produit> produits = new ArrayList<>();
         String sql = "SELECT * FROM produits ORDER BY nom";
@@ -58,7 +60,6 @@ public class ProduitDAO {
         return produits;
     }
 
-    // Chercher un produit par son id
     public Produit getParId(int id) {
         String sql = "SELECT * FROM produits WHERE id = ?";
         try {
@@ -74,7 +75,37 @@ public class ProduitDAO {
         return null;
     }
 
-    // Chercher des produits par nom (pour la barre de recherche)
+    public Produit getParCodeBarre(String codeBarre) {
+        String sql = "SELECT * FROM produits WHERE code_barre = ?";
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setString(1, codeBarre);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return construireProduit(rs);
+            }
+        } catch (SQLException e) {
+            System.out.println("Erreur recherche par code-barres : " + e.getMessage());
+        }
+        return null;
+    }
+
+    public boolean existeCodeBarre(String codeBarre, int exclureId) {
+        String sql = "SELECT COUNT(*) FROM produits WHERE code_barre = ? AND id != ?";
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setString(1, codeBarre);
+            stmt.setInt(2, exclureId);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            System.out.println("Erreur verification code-barres : " + e.getMessage());
+        }
+        return false;
+    }
+
     public List<Produit> rechercherParNom(String motCle) {
         List<Produit> produits = new ArrayList<>();
         String sql = "SELECT * FROM produits WHERE LOWER(nom) LIKE LOWER(?) ORDER BY nom";
@@ -91,10 +122,24 @@ public class ProduitDAO {
         return produits;
     }
 
-    // Modifier un produit existant
+    public List<Produit> getProduitsStockBas() {
+        List<Produit> produits = new ArrayList<>();
+        String sql = "SELECT * FROM produits WHERE stock_actuel <= stock_minimum ORDER BY stock_actuel ASC";
+        try {
+            Statement stmt = connection.createStatement();
+            ResultSet rs = stmt.executeQuery(sql);
+            while (rs.next()) {
+                produits.add(construireProduit(rs));
+            }
+        } catch (SQLException e) {
+            System.out.println("Erreur récupération stock bas : " + e.getMessage());
+        }
+        return produits;
+    }
+
     public boolean modifier(Produit produit) {
         String sql = "UPDATE produits SET nom=?, prix=?, unite=?, categorie=?, "
-                + "stock_actuel=?, stock_minimum=? WHERE id=?";
+                + "stock_actuel=?, stock_minimum=?, code_barre=?, prix_achat=? WHERE id=?";
         try {
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.setString(1, produit.getNom());
@@ -103,7 +148,13 @@ public class ProduitDAO {
             stmt.setString(4, produit.getCategorie().name());
             stmt.setInt(5, produit.getStockActuel());
             stmt.setInt(6, produit.getStockMinimum());
-            stmt.setInt(7, produit.getId());
+            if (produit.getCodeBarre() == null || produit.getCodeBarre().isBlank()) {
+                stmt.setNull(7, Types.VARCHAR);
+            } else {
+                stmt.setString(7, produit.getCodeBarre());
+            }
+            stmt.setDouble(8, produit.getPrixAchat());
+            stmt.setInt(9, produit.getId());
             return stmt.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("Erreur modification produit : " + e.getMessage());
@@ -111,7 +162,34 @@ public class ProduitDAO {
         return false;
     }
 
-    // Supprimer un produit
+    public boolean ajusterStock(int produitId, int nouveauStock) {
+        String sql = "UPDATE produits SET stock_actuel = ? WHERE id = ?";
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setInt(1, nouveauStock);
+            stmt.setInt(2, produitId);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Erreur ajustement stock : " + e.getMessage());
+        }
+        return false;
+    }
+
+    // utilise lors d'une reception : met a jour le prix d'achat et le prix de vente
+    public boolean ajusterPrix(int produitId, double prixAchat, double prixVente) {
+        String sql = "UPDATE produits SET prix_achat = ?, prix = ? WHERE id = ?";
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setDouble(1, prixAchat);
+            stmt.setDouble(2, prixVente);
+            stmt.setInt(3, produitId);
+            return stmt.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Erreur ajustement prix : " + e.getMessage());
+        }
+        return false;
+    }
+
     public boolean supprimer(int id) {
         String sql = "DELETE FROM produits WHERE id = ?";
         try {
@@ -124,34 +202,17 @@ public class ProduitDAO {
         return false;
     }
 
-    // Méthode privée : construire un Produit à partir d'une ligne SQL
     private Produit construireProduit(ResultSet rs) throws SQLException {
-
-        String uniteStr = rs.getString("unite");
-        String categorieStr = rs.getString("categorie");
-
-        Produit.Unite unite = null;
-        Produit.Categorie categorie = null;
-
-        try {
-            if (uniteStr != null) {
-                unite = Produit.Unite.valueOf(uniteStr.toUpperCase());
-            }
-            if (categorieStr != null) {
-                categorie = Produit.Categorie.valueOf(categorieStr.toUpperCase());
-            }
-        } catch (IllegalArgumentException e) {
-            System.out.println("Enum invalide : unite=" + uniteStr + ", categorie=" + categorieStr);
-        }
-
         return new Produit(
                 rs.getInt("id"),
                 rs.getString("nom"),
                 rs.getDouble("prix"),
-                unite,
-                categorie,
+                Produit.Unite.valueOf(rs.getString("unite")),
+                Produit.Categorie.valueOf(rs.getString("categorie")),
                 rs.getInt("stock_actuel"),
-                rs.getInt("stock_minimum")
+                rs.getInt("stock_minimum"),
+                rs.getString("code_barre"),
+                rs.getDouble("prix_achat")
         );
     }
 }

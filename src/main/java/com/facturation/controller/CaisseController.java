@@ -22,7 +22,9 @@ import java.util.ResourceBundle;
 
 public class CaisseController implements Initializable {
 
-    // zone gauche
+    @FXML private TextField champScan;
+    @FXML private Label messageScan;
+
     @FXML private TextField champRecherche;
     @FXML private TableView<Produit> tableProduits;
     @FXML private TableColumn<Produit, String> colNom;
@@ -31,7 +33,6 @@ public class CaisseController implements Initializable {
     @FXML private TableColumn<Produit, String> colStock;
     @FXML private TableColumn<Produit, Void> colAjouter;
 
-    // zone droite
     @FXML private TableView<LigneFacture> tableFacture;
     @FXML private TableColumn<LigneFacture, String> colLigneNom;
     @FXML private TableColumn<LigneFacture, Void> colLigneQte;
@@ -68,38 +69,46 @@ public class CaisseController implements Initializable {
         mettreAJourTotal();
     }
 
+    @FXML
+    private void scannerProduit() {
+        String code = champScan.getText().trim();
+        champScan.clear();
+        if (code.isEmpty()) return;
+
+        Produit produit = produitDAO.getParCodeBarre(code);
+
+        if (produit == null) {
+            messageScan.setText("Aucun produit trouve pour ce code.");
+            return;
+        }
+        if (produit.getStockActuel() <= 0) {
+            messageScan.setText(produit.getNom() + " - stock epuise.");
+            return;
+        }
+
+        messageScan.setText(produit.getNom() + " - " + String.format("%.0f FCFA", produit.getPrix())
+                + " - stock : " + produit.getStockActuel());
+        ajouterProduitALaFacture(produit);
+    }
+
     private void configurerColonneProduits() {
 
-        colNom.setCellValueFactory(data ->
-                new SimpleStringProperty(data.getValue().getNom()));
-
+        colNom.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getNom()));
         colPrix.setCellValueFactory(data ->
-                new SimpleStringProperty(
-                        String.format("%.0f FCFA", data.getValue().getPrix())
-                ));
-
-        colUnite.setCellValueFactory(data ->
-                new SimpleStringProperty(data.getValue().getUnite().name()));
-
+                new SimpleStringProperty(String.format("%.0f FCFA", data.getValue().getPrix())));
+        colUnite.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getUnite().name()));
         colStock.setCellValueFactory(data ->
-                new SimpleStringProperty(
-                        String.valueOf(data.getValue().getStockActuel())
-                ));
+                new SimpleStringProperty(String.valueOf(data.getValue().getStockActuel())));
 
         colAjouter.setCellFactory(col -> new TableCell<>() {
             private final Button btn = new Button("Ajouter");
-
             {
-                btn.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white;" +
-                        "-fx-cursor: hand;");
+                btn.setStyle("-fx-background-color: #27ae60; -fx-text-fill: white; -fx-cursor: hand;");
                 btn.setOnAction(e -> {
                     Produit produit = getTableRow().getItem();
-                    if (produit != null) {
-                        ajouterProduitALaFacture(produit);
-                    }
+                    if (produit != null) ajouterProduitALaFacture(produit);
                 });
             }
-
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
@@ -110,21 +119,15 @@ public class CaisseController implements Initializable {
 
     private void configurerColonnesFacture() {
 
-        colLigneNom.setCellValueFactory(data ->
-                new SimpleStringProperty(data.getValue().getProduit().getNom()));
-
+        colLigneNom.setCellValueFactory(data -> new SimpleStringProperty(data.getValue().getProduit().getNom()));
         colLignePrix.setCellValueFactory(data ->
-                new SimpleStringProperty(
-                        String.format("%.0f FCFA", data.getValue().getSousTotal())
-                ));
+                new SimpleStringProperty(String.format("%.0f FCFA", data.getValue().getSousTotal())));
 
-        // colonne quantite avec boutons + et -
         colLigneQte.setCellFactory(col -> new TableCell<>() {
             private final Button btnMoins = new Button("-");
             private final Label  qteLabel = new Label();
             private final Button btnPlus  = new Button("+");
             private final HBox   boite    = new HBox(5, btnMoins, qteLabel, btnPlus);
-
             {
                 boite.setStyle("-fx-alignment: CENTER;");
                 btnMoins.setStyle("-fx-cursor: hand; -fx-font-weight: bold;");
@@ -138,7 +141,6 @@ public class CaisseController implements Initializable {
                         mettreAJourTotal();
                     }
                 });
-
                 btnMoins.setOnAction(e -> {
                     LigneFacture ligne = getTableRow().getItem();
                     if (ligne != null) {
@@ -147,41 +149,32 @@ public class CaisseController implements Initializable {
                             tableFacture.refresh();
                             mettreAJourTotal();
                         } else {
-                            // si quantite = 1 on supprime la ligne
                             supprimerLigne(ligne);
                         }
                     }
                 });
             }
-
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || getTableRow().getItem() == null) {
                     setGraphic(null);
                 } else {
-                    LigneFacture ligne = getTableRow().getItem();
-                    qteLabel.setText(String.valueOf((int) ligne.getQuantite()));
+                    qteLabel.setText(String.valueOf((int) getTableRow().getItem().getQuantite()));
                     setGraphic(boite);
                 }
             }
         });
 
-        // bouton supprimer
         colLigneSuppr.setCellFactory(col -> new TableCell<>() {
             private final Button btn = new Button("X");
-
             {
-                btn.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white;" +
-                        "-fx-cursor: hand;");
+                btn.setStyle("-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-cursor: hand;");
                 btn.setOnAction(e -> {
                     LigneFacture ligne = getTableRow().getItem();
-                    if (ligne != null) {
-                        supprimerLigne(ligne);
-                    }
+                    if (ligne != null) supprimerLigne(ligne);
                 });
             }
-
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
@@ -202,13 +195,11 @@ public class CaisseController implements Initializable {
         if (motCle.isEmpty()) {
             chargerProduits();
         } else {
-            List<Produit> resultats = produitDAO.rechercherParNom(motCle);
-            listeProduits.setAll(resultats);
+            listeProduits.setAll(produitDAO.rechercherParNom(motCle));
         }
     }
 
     private void ajouterProduitALaFacture(Produit produit) {
-        // si le produit est deja dans la facture on incremente
         for (LigneFacture ligne : lignesFacture) {
             if (ligne.getProduit().getId() == produit.getId()) {
                 ligne.setQuantite(ligne.getQuantite() + 1);
@@ -217,8 +208,6 @@ public class CaisseController implements Initializable {
                 return;
             }
         }
-
-        // sinon on cree une nouvelle ligne
         LigneFacture nouvelleLigne = new LigneFacture(produit, 1);
         factureEnCours.ajouterLigne(nouvelleLigne);
         lignesFacture.add(nouvelleLigne);
@@ -246,11 +235,9 @@ public class CaisseController implements Initializable {
             return;
         }
 
-
         try {
             FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("/com/facturation/caisse/encaissement.fxml")
-            );
+                    getClass().getResource("/com/facturation/caisse/encaissement.fxml"));
             Stage stage = new Stage();
             stage.setScene(new Scene(loader.load()));
             stage.setTitle("Encaissement");
@@ -263,19 +250,15 @@ public class CaisseController implements Initializable {
             });
 
             stage.showAndWait();
-
         } catch (IOException e) {
             System.out.println("Erreur ouverture encaissement : " + e.getMessage());
         }
-
     }
 
     @FXML
     private void seDeconnecter() {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/com/facturation/login.fxml")
-            );
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/facturation/login.fxml"));
             Stage stage = (Stage) champRecherche.getScene().getWindow();
             stage.setScene(new Scene(loader.load(), 400, 450));
             stage.setTitle("Facturation - Connexion");

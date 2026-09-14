@@ -28,6 +28,8 @@ public class ProduitsController implements Initializable {
     @FXML private TableColumn<Produit, String> colStock;
     @FXML private TableColumn<Produit, Void> colActions;
     @FXML private TextField champRecherche;
+    @FXML private TableColumn<Produit, String> colPrixAchat;
+    @FXML private TableColumn<Produit, String> colMarge;
 
     private ProduitDAO produitDAO = new ProduitDAO();
     private ObservableList<Produit> listeProduits = FXCollections.observableArrayList();
@@ -55,6 +57,20 @@ public class ProduitsController implements Initializable {
 
         colPrix.setCellValueFactory(data ->
                 new SimpleStringProperty(data.getValue().getPrix() + " FCFA"));
+
+        colPrixAchat.setCellValueFactory(data -> {
+            Produit p = data.getValue();
+            return new SimpleStringProperty(
+                    p.hasPrixAchat() ? String.format("%.0f FCFA", p.getPrixAchat()) : "-"
+            );
+        });
+
+        colMarge.setCellValueFactory(data -> {
+            Produit p = data.getValue();
+            return new SimpleStringProperty(
+                    p.hasPrixAchat() ? String.format("%.0f FCFA", p.getMarge()) : "-"
+            );
+        });
 
         colUnite.setCellValueFactory(data -> {
             Produit p = data.getValue();

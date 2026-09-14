@@ -6,10 +6,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
-
-import javafx.scene.Node;
 import javafx.stage.Stage;
-
 import java.io.IOException;
 
 public class AdminController {
@@ -19,18 +16,15 @@ public class AdminController {
 
     private Utilisateur utilisateurConnecte;
 
-    // appelé depuis LoginController après connexion réussie
     public void initialiser(Utilisateur utilisateur) {
         this.utilisateurConnecte = utilisateur;
-        labelUtilisateur.setText("Connecté : " + utilisateur.getNom());
+        labelUtilisateur.setText("Connecte : " + utilisateur.getNom());
     }
 
     @FXML
-    private void afficherProduits(){
-        try{
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/com/facturation/admin/produits.fxml")
-            );
+    private void afficherProduits() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/facturation/admin/produits.fxml"));
             contenuPrincipal.getChildren().clear();
             contenuPrincipal.getChildren().add(loader.load());
         } catch (IOException e) {
@@ -38,13 +32,10 @@ public class AdminController {
         }
     }
 
-
     @FXML
     private void afficherRapports() {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/com/facturation/admin/rapports.fxml")
-            );
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/facturation/admin/rapports.fxml"));
             contenuPrincipal.getChildren().clear();
             contenuPrincipal.getChildren().add(loader.load());
         } catch (IOException e) {
@@ -55,9 +46,7 @@ public class AdminController {
     @FXML
     private void afficherUtilisateurs() {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/com/facturation/admin/utilisateurs.fxml")
-            );
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/facturation/admin/utilisateurs.fxml"));
             contenuPrincipal.getChildren().clear();
             contenuPrincipal.getChildren().add(loader.load());
         } catch (IOException e) {
@@ -66,11 +55,23 @@ public class AdminController {
     }
 
     @FXML
+    private void afficherMouvementsStock() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/facturation/admin/mouvements_stock.fxml"));
+            contenuPrincipal.getChildren().clear();
+            contenuPrincipal.getChildren().add(loader.load());
+
+            MouvementsStockController controller = loader.getController();
+            controller.setUtilisateurConnecte(utilisateurConnecte);
+        } catch (IOException e) {
+            System.out.println("Erreur chargement mouvements stock : " + e.getMessage());
+        }
+    }
+
+    @FXML
     private void seDeconnecter() {
         try {
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/com/facturation/login.fxml")
-            );
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/facturation/login.fxml"));
             Stage stage = (Stage) contenuPrincipal.getScene().getWindow();
             stage.setScene(new Scene(loader.load(), 400, 450));
             stage.setTitle("Facturation - Connexion");

@@ -17,64 +17,57 @@
         <Insets top="20" bottom="20" left="25" right="25"/>
     </padding>
 
-    <Label fx:id="labelTitre"
-           text="Ajouter un produit"
+    <Label fx:id="labelTitre" text="Ajouter un produit"
            style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
 
     <Separator/>
 
-    <!-- les champs du formulaire en grille -->
     <GridPane hgap="15" vgap="12">
 
         <Label text="Nom :" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-        <TextField fx:id="champNom"
-                   promptText="Ex: Riz local"
-                   prefWidth="220"
+        <TextField fx:id="champNom" promptText="Ex: Riz local" prefWidth="220"
                    GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-        <Label text="Prix (FCFA) :" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-        <TextField fx:id="champPrix"
-                   promptText="Ex: 500"
+        <Label text="Prix de vente (FCFA) :" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="champPrix" promptText="Ex: 500"
                    GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-        <Label text="Unite :" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="champUnite"
-                  prefWidth="220"
-                  GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="Prix d'achat (FCFA) :" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="champPrixAchat" promptText="Ex: 350"
+                   GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
-        <Label text="Categorie :" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="champCategorie"
-                  prefWidth="220"
+        <Label text="Unite :" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="champUnite" prefWidth="220"
                   GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
-        <Label text="Stock actuel :" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-        <TextField fx:id="champStockActuel"
-                   promptText="Ex: 50"
-                   GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+        <Label text="Categorie :" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="champCategorie" prefWidth="220"
+                  GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
-        <Label text="Stock minimum :" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-        <TextField fx:id="champStockMinimum"
-                   promptText="Ex: 10"
+        <Label text="Stock actuel :" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <TextField fx:id="champStockActuel" promptText="Ex: 50"
                    GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+        <Label text="Stock minimum :" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+        <TextField fx:id="champStockMinimum" promptText="Ex: 10"
+                   GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+        <Label text="Code-barres :" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+        <HBox spacing="8" GridPane.rowIndex="7" GridPane.columnIndex="1">
+            <TextField fx:id="champCodeBarre" promptText="Scanner ou saisir" prefWidth="150"/>
+            <Button text="Generer" onAction="#genererCodeBarre" style="-fx-cursor: hand;"/>
+        </HBox>
 
     </GridPane>
 
-    <!-- message d'erreur -->
-    <Label fx:id="messageErreur"
-           text=""
-           style="-fx-text-fill: red;"/>
+    <Label fx:id="messageErreur" text="" style="-fx-text-fill: red;"/>
 
     <Separator/>
 
-    <!-- boutons -->
     <HBox spacing="10" alignment="CENTER_RIGHT">
-        <Button text="Annuler"
-                onAction="#annuler"
-                style="-fx-cursor: hand;"/>
-        <Button text="Enregistrer"
-                onAction="#enregistrer"
-                style="-fx-background-color: #2c3e50; -fx-text-fill: white;
-                       -fx-cursor: hand;"/>
+        <Button text="Annuler" onAction="#annuler" style="-fx-cursor: hand;"/>
+        <Button text="Enregistrer" onAction="#enregistrer"
+                style="-fx-background-color: #2c3e50; -fx-text-fill: white; -fx-cursor: hand;"/>
     </HBox>
 
 </VBox>

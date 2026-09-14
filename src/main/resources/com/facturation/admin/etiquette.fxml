@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.facturation.controller.EtiquetteController"
+      alignment="CENTER" spacing="15">
+
+    <padding>
+        <Insets top="25" bottom="25" left="25" right="25"/>
+    </padding>
+
+    <VBox fx:id="carteEtiquette" alignment="CENTER" spacing="8"
+          style="-fx-border-color: #cccccc; -fx-border-width: 1; -fx-padding: 15;">
+        <Label fx:id="labelNomProduit" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+        <ImageView fx:id="imageCodeBarre" fitWidth="260" fitHeight="90" preserveRatio="true"/>
+        <Label fx:id="labelCode" style="-fx-font-size: 12px; -fx-text-fill: #555555;"/>
+    </VBox>
+
+    <Button text="Imprimer" onAction="#imprimer"
+            style="-fx-background-color: #2c3e50; -fx-text-fill: white; -fx-cursor: hand;"/>
+
+</VBox>

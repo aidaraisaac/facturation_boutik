@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.facturation.controller.FormulaireMouvementController"
+      spacing="15">
+
+    <padding>
+        <Insets top="20" bottom="20" left="25" right="25"/>
+    </padding>
+
+    <Label text="Nouveau mouvement de stock" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+
+    <Separator/>
+
+    <GridPane hgap="15" vgap="12">
+
+        <Label text="Produit :" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="champProduit" prefWidth="240" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="Type :" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="champType" prefWidth="240" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+        <Label text="Quantite :" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="champQuantite" promptText="Ex: 20 (negatif pour une correction a la baisse)"
+                   GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+        <Label fx:id="labelPrixAchat" text="Prix d'achat (FCFA) :" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <TextField fx:id="champPrixAchat" promptText="Ex: 350"
+                   GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+        <Label fx:id="labelPrixVente" text="Prix de vente (FCFA) :" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+        <TextField fx:id="champPrixVente" promptText="Ex: 500"
+                   GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+        <Label text="Motif :" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <TextArea fx:id="champMotif" prefRowCount="3" prefWidth="240"
+                  GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+    </GridPane>
+
+    <Label fx:id="messageErreur" style="-fx-text-fill: red;"/>
+
+    <Separator/>
+
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button text="Annuler" onAction="#annuler" style="-fx-cursor: hand;"/>
+        <Button text="Enregistrer" onAction="#enregistrer"
+                style="-fx-background-color: #2c3e50; -fx-text-fill: white; -fx-cursor: hand;"/>
+    </HBox>
+
+</VBox>
